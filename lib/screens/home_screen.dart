@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../services/api_service.dart';
 import 'history_screen.dart';
+import 'login_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   final int userId;
@@ -20,6 +21,7 @@ class _HomeScreenState extends State<HomeScreen> {
   final questionController = TextEditingController();
 
   Map<String, dynamic>? aiResponse;
+  bool isLoading = false;
 
   @override
   Widget build(BuildContext context) {
@@ -28,7 +30,9 @@ class _HomeScreenState extends State<HomeScreen> {
         title: const Text("Kisaan Disha"),
         actions: [
           IconButton(
-            icon: const Icon(Icons.history),
+            icon: const Icon(
+              Icons.history,
+            ),
             onPressed: () {
               Navigator.push(
                 context,
@@ -38,6 +42,60 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ),
               );
+            },
+          ),
+          IconButton(
+            icon: const Icon(
+              Icons.logout,
+            ),
+            onPressed: () async {
+              bool? logout = await showDialog(
+                context: context,
+                builder: (context) {
+                  return AlertDialog(
+                    title: const Text(
+                      "Logout",
+                    ),
+                    content: const Text(
+                      "Are you sure you want to logout?",
+                    ),
+                    actions: [
+                      TextButton(
+                        onPressed: () {
+                          Navigator.pop(
+                            context,
+                            false,
+                          );
+                        },
+                        child: const Text(
+                          "No",
+                        ),
+                      ),
+                      TextButton(
+                        onPressed: () {
+                          Navigator.pop(
+                            context,
+                            true,
+                          );
+                        },
+                        child: const Text(
+                          "Yes",
+                        ),
+                      ),
+                    ],
+                  );
+                },
+              );
+
+              if (logout == true) {
+                Navigator.pushAndRemoveUntil(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => const LoginScreen(),
+                  ),
+                  (route) => false,
+                );
+              }
             },
           ),
         ],
@@ -74,22 +132,42 @@ class _HomeScreenState extends State<HomeScreen> {
             const SizedBox(height: 20),
             SizedBox(
               width: double.infinity,
-              child: ElevatedButton(
-                onPressed: () async {
-                  final response = await ApiService.submitQuery(
-                    widget.userId,
-                    cropController.text,
-                    questionController.text,
-                  );
+              child: isLoading
+                  ? const SizedBox.shrink()
+                  : ElevatedButton(
+                      onPressed: () async {
+                        setState(() {
+                          isLoading = true;
+                        });
 
-                  setState(() {
-                    aiResponse = response;
-                  });
-                },
-                child: const Text("Get AI Advice"),
-              ),
+                        final response = await ApiService.submitQuery(
+                          widget.userId,
+                          cropController.text,
+                          questionController.text,
+                        );
+
+                        setState(() {
+                          aiResponse = response;
+
+                          isLoading = false;
+                        });
+                      },
+                      child: const Text("Get AI Advice"),
+                    ),
             ),
             const SizedBox(height: 30),
+            if (isLoading)
+              const Center(
+                child: Column(
+                  children: [
+                    CircularProgressIndicator(),
+                    SizedBox(height: 15),
+                    Text(
+                      "Generating AI Advice...",
+                    ),
+                  ],
+                ),
+              ),
             if (aiResponse != null)
               Card(
                 elevation: 4,
