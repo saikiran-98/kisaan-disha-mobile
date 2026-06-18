@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../services/api_service.dart';
 import 'history_screen.dart';
 import 'login_screen.dart';
+import '../utils/session_manager.dart';
 
 class HomeScreen extends StatefulWidget {
   final int userId;
@@ -88,6 +89,7 @@ class _HomeScreenState extends State<HomeScreen> {
               );
 
               if (logout == true) {
+                await SessionManager.logout();
                 Navigator.pushAndRemoveUntil(
                   context,
                   MaterialPageRoute(

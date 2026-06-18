@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:kisaan_disha_app/screens/home_screen.dart';
 import '../services/api_service.dart';
 import 'register_screen.dart';
+import '../utils/session_manager.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -47,7 +48,8 @@ class _LoginScreenState extends State<LoginScreen> {
                   passwordController.text,
                 );
                 if (user != null) {
-                  Navigator.push(
+                  await SessionManager.saveUser(user["id"]);
+                  Navigator.pushReplacement(
                     context,
                     MaterialPageRoute(
                       builder: (_) => HomeScreen(
